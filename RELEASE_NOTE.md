@@ -6,7 +6,35 @@
 
 ## 中文
 
-# v1.2.0 — X2D / X2D II 固件解锁模块 🎉
+# v1.3.0 — X2D 100C 4.2.3 固件与兼容性更新 🎉
+
+新增 X2D 100C **4.2.3** 的 ADB-only 与 CN / 5GHz 修改固件，并公布免刷机通道在该版本上的重要兼容性限制。
+
+> **本工具完全免费开源，任何收费行为皆为倒卖。** 4.2.3 请优先使用 CN 直刷包；不要把旧免刷机通道当作该版本的通用兼容路径。
+
+## 本版更新
+
+- ✅ 基于官方 `X2D_100C_v4_2_3.cim`（SHA256 `695f7c6a…1166`）重新生成两个独立修改包
+- ✅ 官方 CIM 全部条目、全局 Checksum、OTA ZIP 与 SignApk whole-file 签名验证通过；修改包保持官方 OTA 不变
+- ✅ 4.2.3 新包通过全局 Checksum、全部条目 MD5、载荷隔离、脚本语法、SSD 升级逻辑保留和逐字节复现检查
+- ⚠️ 静态分析确认 4.2.3 的 `camera-test::onTestRx` 新增门禁：默认 `USER(0)` 且剩余 ADB 次数为 0 时，免刷机 ProdConfig(49) 会被拒绝
+- ✅ CN 直刷包由 root 后升级脚本直接执行 `prodconfig-tool --wifi-region 6`，不经过上述测试消息入口；普通 USB ADB 路径未发现行为变化
+- ⚠️ **4.2.3 官方不支持降级，不要回刷 4.2.0；4.2.3 两个新包尚未实机刷写**
+
+## 新增 4.2.3 固件下载
+
+| 用途 | 文件 | SHA256 |
+|---|---|---|
+| 仅普通 USB ADB，不改地区、不绕过 SUTT | `X2D_100C_v4_2_3_adb.cim` | `73f813508c7567188e109c4a815722ada33ff95ff760ea374777f2d5a8c4d341` |
+| 仅 CN / 5GHz，不开 ADB | `X2D_100C_v4_2_3_regionCN_v2.cim` | `241665214aea46e969c47231110f37f16fda42bce93f3fd9732462d97712c181` |
+
+v1.2.0 的四个旧基线包和三个免刷机工具也以相同 SHA256 附在本 Release，另附 `SHA256SUMS`。旧包不能用于 4.2.3。
+
+完整文档：[4.2.3 兼容性分析](firmware/X2D_4.2.3_COMPATIBILITY.md) / [固件模块](firmware/README.md) / [使用说明与问题指南](使用说明与问题指南.md)
+
+---
+
+# v1.2.0 — X2D / X2D II 固件解锁模块（历史）
 
 新增可选的修改固件与完整重打包工具；原有免刷机地区设置工具继续保留，且三个成品 SHA256 不变。
 
@@ -96,7 +124,35 @@ X2D II 热点密码需要先用手机连接相机，再在手机的 WiFi 界面�
 
 ## English
 
-# v1.2.0 — X2D / X2D II Firmware Unlock Module 🎉
+# v1.3.0 — X2D 100C 4.2.3 Firmware and Compatibility Update 🎉
+
+This release adds ADB-only and CN / 5GHz packages for the X2D 100C **4.2.3** baseline and documents an important no-flash compatibility restriction.
+
+> **Free and open source — anyone charging for it is reselling.** Prefer the direct-flash CN package on 4.2.3; the legacy no-flash path is not generally compatible with this baseline.
+
+## What's New
+
+- ✅ Rebuilt two independent packages from official `X2D_100C_v4_2_3.cim` (SHA256 `695f7c6a…1166`)
+- ✅ Verified the official CIM entries, global checksum, OTA ZIP, and SignApk whole-file signature; modified packages preserve the official OTA
+- ✅ New packages passed global-checksum, per-entry MD5, payload-isolation, shell-syntax, SSD-upgrade-retention, and byte-for-byte reproducibility checks
+- ⚠️ Static analysis confirmed a new `camera-test::onTestRx` gate: in the default `USER(0)` state with zero remaining ADB count, no-flash ProdConfig(49) commands are rejected
+- ✅ The CN package runs `prodconfig-tool --wifi-region 6` directly from the root post-upgrade script and does not traverse that gate; the normal USB ADB path is unchanged in the inspected firmware
+- ⚠️ **Hasselblad does not support downgrading from 4.2.3. Do not flash 4.2.0 back. The two new packages have not been tested on hardware.**
+
+## New 4.2.3 Firmware
+
+| Purpose | File | SHA256 |
+|---|---|---|
+| Normal USB ADB only; no region or SUTT change | `X2D_100C_v4_2_3_adb.cim` | `73f813508c7567188e109c4a815722ada33ff95ff760ea374777f2d5a8c4d341` |
+| CN / 5GHz only; no ADB | `X2D_100C_v4_2_3_regionCN_v2.cim` | `241665214aea46e969c47231110f37f16fda42bce93f3fd9732462d97712c181` |
+
+The four v1.2.0 baseline packages and three no-flash tools are also attached with unchanged SHA256 hashes, plus `SHA256SUMS`. Older packages must not be used on 4.2.3.
+
+Docs: [4.2.3 compatibility analysis](firmware/X2D_4.2.3_COMPATIBILITY.md) (Chinese) / [Firmware module](firmware/README_EN.md) / [中文指南](使用说明与问题指南.md)
+
+---
+
+# v1.2.0 — X2D / X2D II Firmware Unlock Module (History)
 
 This release adds optional modified firmware and complete repacking tools. The original no-flash region tool remains available with unchanged SHA256 hashes.
 

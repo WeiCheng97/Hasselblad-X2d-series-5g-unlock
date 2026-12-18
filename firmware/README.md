@@ -16,12 +16,30 @@
 
 | 机型 | 官方基线固件 | ADB 包 | CN / 5GHz 包 |
 |---|---|---|---|
-| X2D 100C | v4.2.0 | 全量离线校验通过；**2026-10-28 已真机确认 ADB 可用且 shell 为 root** | 全量离线校验通过；本次未重新实机刷写 |
-| X2D II 100C | v1.3.16.2 | 全量离线校验通过；未实机刷写 | 全量离线校验通过；本次未重新实机刷写 |
+| X2D 100C | v4.2.3 | 全量离线校验通过；未实机刷写 | 全量离线校验通过；未实机刷写 |
+| X2D 100C | v4.2.0 | 全量离线校验通过；**2026-10-28 已真机确认 ADB 可用且 shell 为 root** | 全量离线校验通过；未重新实机刷写 |
+| X2D II 100C | v1.3.16.2 | 全量离线校验通过；未实机刷写 | 全量离线校验通过；未重新实机刷写 |
 
 **不要混刷机型，也不要把这些包用于其他固件版本。** “离线校验通过”表示包结构、全局 Checksum、全部条目 MD5 和载荷检查通过，不等于保证每台相机都能刷写成功。
 
-## 下载成品（v1.2.0）
+### X2D 100C 4.2.3 兼容性结论
+
+- `msg2dbus`、`dji_network`、`setup_usb.sh` 和普通 ADB 启动链路未发现行为变化，`prodconfig-tool --wifi-region` 仍保留。
+- 但免刷机工具经过的 `camera-test::onTestRx` 新增门禁：默认 `USER(0)` 且剩余 ADB 次数为 0 时，ProdConfig(49) 会被拒绝，所以**免刷机工具不能标为 4.2.3 通用兼容**。
+- 4.2.3 CN 包由 root 后升级脚本直接运行 `prodconfig-tool --wifi-region 6`，不经过该入口，是本次推荐的 5GHz 解锁路径。
+- 4.2.3 ADB 包只开启普通 USB ADB，不绕过 SUTT 工厂命令门禁。
+- **官方明确 4.2.3 升级后不支持降级；不要回刷 4.2.0。**详见[4.2.3 兼容性分析](X2D_4.2.3_COMPATIBILITY.md)。
+
+## 下载成品
+
+### 新增：v1.3.0 / X2D 100C 4.2.3
+
+| 用途 | 文件 | SHA256 |
+|---|---|---|
+| 仅开启 ADB | [X2D_100C_v4_2_3_adb.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.3.0/X2D_100C_v4_2_3_adb.cim) | `73f813508c7567188e109c4a815722ada33ff95ff760ea374777f2d5a8c4d341` |
+| 仅写入 CN，解除日版 5GHz 限制 | [X2D_100C_v4_2_3_regionCN_v2.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.3.0/X2D_100C_v4_2_3_regionCN_v2.cim) | `241665214aea46e969c47231110f37f16fda42bce93f3fd9732462d97712c181` |
+
+### 既有：v1.2.0 基线（成品也附在 v1.3.0）
 
 | 机型 | 用途 | 文件 | SHA256 |
 |---|---|---|---|
@@ -30,7 +48,7 @@
 | X2D II 100C | 仅开启 ADB | [X2DII_100C_v1_3_16_2_adb.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.2.0/X2DII_100C_v1_3_16_2_adb.cim) | `f917578a71876ae54a234001bdefa378c6ee4daca32b72312b0c39f4e17696ec` |
 | X2D II 100C | 仅写入 CN，解除日版 5GHz 限制 | [X2DII_100C_v1_3_16_2_regionCN_v2.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.2.0/X2DII_100C_v1_3_16_2_regionCN_v2.cim) | `30ca98ff0c7726e5f98274030366e4c9e0b2ae0b4ff5f18be076625f2655240f` |
 
-也可以下载 [SHA256SUMS](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.2.0/SHA256SUMS) 批量核对。macOS 可在文件所在目录执行 `shasum -a 256 -c SHA256SUMS`；Windows 可用 `Get-FileHash` 逐项核对。
+也可以下载 [SHA256SUMS](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.3.0/SHA256SUMS) 批量核对。macOS 可在文件所在目录执行 `shasum -a 256 -c SHA256SUMS`；Windows 可用 `Get-FileHash` 逐项核对。
 
 ## 刷写前必读
 
@@ -38,7 +56,8 @@
 2. 核对**机型、官方基线版本、文件名和 SHA256**。X2D 与 X2D II 的包不能互换。
 3. ADB 包保持官方内部版本号；同版本或降级安装时，相机可能弹确认框，也可能拒绝安装。**不要为了绕过版本检查而随意改版本号。**
 4. CN 包沿用 v2 构建策略，将内部构建序号调整为 `.96`，载荷仍只写地区。它与相机菜单显示的固件版本不是同一个字段。
-5. 修改固件不是官方升级包。无法确认风险时，请改用仓库根目录的免刷机工具。
+5. 修改固件不是官方升级包。无法确认风险时，请改用仓库根目录的免刷机工具（4.2.3 的免刷机限制见上文）。
+6. **4.2.3 官方不支持降级。**已升级 4.2.3 的相机只能使用 4.2.3 或更高的匹配包，不要回刷 4.2.0；回退 ADB 修改时也应使用官方 4.2.3。
 
 ## 刷写与验证
 
@@ -56,7 +75,7 @@ adb devices
 adb shell id
 ```
 
-设备状态应为 `device`。在本次 X2D 真机验证中，`adb shell id` 返回 `uid=0(root)`。机内日志位于 `/data/adb_enable.log`。
+设备状态应为 `device`。在 **4.2.0** 的 X2D 真机验证中，`adb shell id` 返回 `uid=0(root)`；4.2.3 包目前只完成离线验证。机内日志位于 `/data/adb_enable.log`。
 
 ADB 载荷做两件事：
 
@@ -78,12 +97,13 @@ prodconfig-tool --wifi-region 6
 - 机内：`/data/region_force.log`
 - 可写存储根目录：`wifi_region_6.txt`
 
-升级后可用仓库根目录的免刷机工具只读查询地区，或检查相机是否恢复 5GHz 选项。
+升级后优先检查相机是否恢复 5GHz 选项。4.2.3 的免刷机只读查询也可能被新门禁拒绝；如果已经通过其他方式开启 ADB，可执行 `adb shell prodconfig-tool --print` 核对地区。
 
 ## 回退
 
-- **ADB 修改**：重新刷入对应机型的官方完整固件，可恢复被修改的 `/system` 脚本。
-- **WiFi 地区**：地区保存在工厂数据中，**刷回官方固件不一定会恢复原地区**。需要恢复日版时，使用免刷机工具设回 `JP=8`，或自行重打包 `region=8` 的固件。
+- **ADB 修改**：重新刷入对应机型和基线的官方完整固件，可恢复被修改的 `/system` 脚本。
+- **4.2.3 不可降级**：已升级 4.2.3 的相机不要回刷 4.2.0；恢复 ADB 原厂状态应使用官方 4.2.3。
+- **WiFi 地区**：地区保存在工厂数据中，**刷回官方固件不一定会恢复原地区**。需要恢复日版时，在免刷机通道可用的情况下设回 `JP=8`，或自行重打包对应基线的 `region=8` 固件。
 - 刷机前请自行保存对应官方固件；本仓库的脚本和 Release 不替代官方备份。
 
 ## 从官方 CIM 复现
@@ -155,7 +175,7 @@ python firmware/tools/verify_cim.py X2D_100C_v4_2_0_adb.cim
 | `tools/repack_cim_adb.py` | 生成纯 ADB 包，不改地区和内部版本号 |
 | `tools/repack_cim_region.py` | 生成地区写入包或只读诊断包 |
 | `tools/verify_cim.py` | 独立检查全局 Checksum、全部条目 MD5 和 SHA256 |
-| `SHA256SUMS` | 本次四个发布固件的 SHA256 |
+| `SHA256SUMS` | 当前发布固件与桌面工具的 SHA256 |
 
 ## 免责声明
 

@@ -16,12 +16,30 @@ This module provides two kinds of modified firmware for the X2D 100C and X2D II 
 
 | Camera | Official baseline | ADB package | CN / 5GHz package |
 |---|---|---|---|
+| X2D 100C | v4.2.3 | Full offline verification passed; not tested on hardware | Full offline verification passed; not tested on hardware |
 | X2D 100C | v4.2.0 | Full offline verification passed; **ADB and root shell confirmed on hardware on 2026-10-28** | Full offline verification passed; not reflashed for this release |
 | X2D II 100C | v1.3.16.2 | Full offline verification passed; not tested on hardware | Full offline verification passed; not reflashed for this release |
 
 **Do not flash a package onto a different camera model or baseline version.** Offline verification covers package structure, the global checksum, every entry MD5, and payload isolation; it cannot guarantee a successful flash on every camera.
 
-## Downloads (v1.2.0)
+### X2D 100C 4.2.3 compatibility
+
+- `msg2dbus`, `dji_network`, `setup_usb.sh`, and the normal ADB startup path show no relevant behavior changes; `prodconfig-tool --wifi-region` remains available.
+- However, `camera-test::onTestRx` now rejects commands in the default `USER(0)` state when the remaining ADB count is zero. Because the no-flash tool sends ProdConfig(49) through this entry point, **it is not generally compatible with 4.2.3**.
+- The 4.2.3 CN package runs `prodconfig-tool --wifi-region 6` directly from the root post-upgrade script, bypassing that message entry point. It is the recommended 5GHz unlock path for this baseline.
+- The ADB package enables normal USB ADB only; it does not bypass the SUTT factory-command gate.
+- **Hasselblad explicitly says downgrading is unsupported after updating to 4.2.3. Do not flash 4.2.0 back.** See the [detailed compatibility analysis](X2D_4.2.3_COMPATIBILITY.md) (Chinese).
+
+## Downloads
+
+### New in v1.3.0: X2D 100C 4.2.3
+
+| Purpose | File | SHA256 |
+|---|---|---|
+| ADB only | [X2D_100C_v4_2_3_adb.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.3.0/X2D_100C_v4_2_3_adb.cim) | `73f813508c7567188e109c4a815722ada33ff95ff760ea374777f2d5a8c4d341` |
+| CN / 5GHz only | [X2D_100C_v4_2_3_regionCN_v2.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.3.0/X2D_100C_v4_2_3_regionCN_v2.cim) | `241665214aea46e969c47231110f37f16fda42bce93f3fd9732462d97712c181` |
+
+### Existing v1.2.0 baselines (also attached to v1.3.0)
 
 | Camera | Purpose | File | SHA256 |
 |---|---|---|---|
@@ -30,7 +48,7 @@ This module provides two kinds of modified firmware for the X2D 100C and X2D II 
 | X2D II 100C | ADB only | [X2DII_100C_v1_3_16_2_adb.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.2.0/X2DII_100C_v1_3_16_2_adb.cim) | `f917578a71876ae54a234001bdefa378c6ee4daca32b72312b0c39f4e17696ec` |
 | X2D II 100C | CN / 5GHz only | [X2DII_100C_v1_3_16_2_regionCN_v2.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.2.0/X2DII_100C_v1_3_16_2_regionCN_v2.cim) | `30ca98ff0c7726e5f98274030366e4c9e0b2ae0b4ff5f18be076625f2655240f` |
 
-A machine-readable [SHA256SUMS](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.2.0/SHA256SUMS) file is also attached to the release.
+A machine-readable [SHA256SUMS](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.3.0/SHA256SUMS) file is also attached to the release.
 
 ## Before flashing
 
@@ -38,7 +56,8 @@ A machine-readable [SHA256SUMS](https://github.com/WeiCheng97/Hasselblad-X2d-ser
 2. Verify the **camera model, baseline version, filename, and SHA256**. X2D and X2D II packages are not interchangeable.
 3. ADB packages retain the official internal version. A same-version or downgrade installation may require confirmation or be rejected. Do not change versions blindly to bypass this check.
 4. CN packages retain the earlier v2 policy of raising the internal build suffix to `.96`; the payload still changes only the WiFi region. This internal field is separate from the version shown in the camera menu.
-5. If you are not comfortable with these risks, use the no-flash tool instead.
+5. If you are not comfortable with these risks, use the no-flash tool instead (subject to the 4.2.3 limitation above).
+6. **Downgrading from 4.2.3 is officially unsupported.** A camera already on 4.2.3 must not be flashed with a 4.2.0 package; use official 4.2.3 when reverting the ADB modification.
 
 ## Flash and verify
 
@@ -47,16 +66,17 @@ A machine-readable [SHA256SUMS](https://github.com/WeiCheng97/Hasselblad-X2d-ser
 3. Let every upgrade and reboot finish without interrupting power.
 4. After a CN-package upgrade, perform one more full reboot so the camera reloads the region.
 
-For ADB, connect a data-capable USB-C cable and run `adb devices`, then `adb shell id`. The device state should be `device`; the tested X2D returned `uid=0(root)`. The on-camera log is `/data/adb_enable.log`.
+For ADB, connect a data-capable USB-C cable and run `adb devices`, then `adb shell id`. The device state should be `device`; the X2D tested on **4.2.0** returned `uid=0(root)`, while the 4.2.3 package has only been verified offline. The on-camera log is `/data/adb_enable.log`.
 
 For X2D II, the hotspot password is shown through the phone workflow: connect a phone to the camera first, then look in the phone's WiFi interface. If you cannot find the password or prefer not to use that workflow, flash the CN / 5GHz package directly from a memory card instead.
 
-The CN payload runs `prodconfig-tool --wifi-region 6`. The `--` is required: the older `prodconfig-tool wifi-region 6` form is silently ignored. If the write fails, the payload attempts a direct `/factory_data/settings.ini` fallback and records diagnostics in `/data/region_force.log` and `wifi_region_6.txt` on writable storage.
+The CN payload runs `prodconfig-tool --wifi-region 6`. The `--` is required: the older `prodconfig-tool wifi-region 6` form is silently ignored. If the write fails, the payload attempts a direct `/factory_data/settings.ini` fallback and records diagnostics in `/data/region_force.log` and `wifi_region_6.txt` on writable storage. Check the camera menu for 5GHz after upgrading; on 4.2.3 the no-flash readback may also be rejected by the new gate. If ADB is already available, use `adb shell prodconfig-tool --print` to inspect the region.
 
 ## Rollback
 
 - **ADB**: reflashing the matching official full firmware restores the modified `/system` script.
-- **WiFi region**: region is stored in factory data, so **flashing official firmware does not necessarily restore JP**. Set `JP=8` with the no-flash tool, or build a region-8 package.
+- **No downgrade from 4.2.3**: do not flash 4.2.0 onto a camera already running 4.2.3; use official 4.2.3 to restore the stock ADB script.
+- **WiFi region**: region is stored in factory data, so **flashing official firmware does not necessarily restore JP**. Set `JP=8` with the no-flash tool only where that channel works, or build a region-8 package for the same baseline.
 - Keep your own copy of the matching official firmware before flashing.
 
 ## Reproduce a package

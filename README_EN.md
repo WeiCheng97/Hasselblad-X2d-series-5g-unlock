@@ -64,16 +64,19 @@ python3 src/x2d_wifi_region.py --host 192.168.2.1 # specify camera IP
 
 ## Optional: Prebuilt Firmware and ADB (X2D / X2D II)
 
-> ⚠️ The no-flash method above remains recommended. Modified firmware is only for the exact models and baseline versions listed below. Verify SHA256 before flashing and understand the firmware risks.
+> ⚠️ Modified firmware is only for the exact models and baseline versions listed below. Verify SHA256 before flashing and understand the firmware risks.
+>
+> **X2D 100C 4.2.3 notice**: a new `camera-test::onTestRx` gate rejects ProdConfig(49) in the default `USER(0)` state when the remaining ADB count is zero. The no-flash tool above is therefore not generally compatible with 4.2.3; prefer the 4.2.3 direct-flash CN package. See the [compatibility analysis](firmware/X2D_4.2.3_COMPATIBILITY.md) (Chinese).
 
-Download from the [**v1.2.0 Release**](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/tag/v1.2.0):
+Download from the [**v1.3.0 Release**](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/tag/v1.3.0):
 
-| Camera | ADB only | CN / 5GHz only |
+| Camera and baseline | ADB only | CN / 5GHz only |
 |---|---|---|
+| X2D 100C v4.2.3 | `X2D_100C_v4_2_3_adb.cim` | `X2D_100C_v4_2_3_regionCN_v2.cim` |
 | X2D 100C v4.2.0 | `X2D_100C_v4_2_0_adb.cim` | `X2D_100C_v4_2_0_regionCN_v2.cim` |
 | X2D II 100C v1.3.16.2 | `X2DII_100C_v1_3_16_2_adb.cim` | `X2DII_100C_v1_3_16_2_regionCN_v2.cim` |
 
-ADB packages do not change WiFi region; CN packages do not enable ADB. See the **[firmware unlock module](firmware/README_EN.md)** for the repacking format, scripts, hashes, flashing instructions, and rollback details.
+ADB packages do not change WiFi region; CN packages do not enable ADB. **Hasselblad states that downgrading is unsupported after updating to 4.2.3; do not flash 4.2.0 back.** See the **[firmware unlock module](firmware/README_EN.md)** for the repacking format, scripts, hashes, flashing instructions, and rollback details.
 
 ---
 
@@ -112,7 +115,7 @@ The unlock target is **6 (CN)**.
 - **Windows GUI won't open / can't connect / crashes**: the Windows GUI is untested on real hardware (see the warning above). Use the Python script for the same result: `python3 src/x2d_wifi_region.py --set 6 --reboot`.
 - **No change after writing**: the region parameter is only re-read at a full camera boot — this tool triggers that reboot automatically; if interrupted, power-cycle the camera fully once.
 - **Will it brick my camera?**: No. It's the camera's native factory diagnostic command with legal parameter values, fully reversible. Worst case, reset WiFi in the camera menu or factory-reset.
-- **Supported models**: Hasselblad X2D 100C (firmware v4.2.0, tested), X2D II 100C (v1.3.16.2, tested), 907X & CFV 100C (v4.0.0, community-tested; hotspot name looks like `CFV 100C xxxxxx`). Other firmware versions should work identically but are untested.
+- **Supported models**: Hasselblad X2D 100C (no-flash channel tested on v4.2.0), X2D II 100C (v1.3.16.2, tested), 907X & CFV 100C (v4.0.0, community-tested; hotspot name looks like `CFV 100C xxxxxx`). **On X2D 4.2.3, the new onTestRx gate rejects no-flash commands in the default USER(0) state with zero remaining ADB count; use the 4.2.3 direct-flash CN package instead.**
 
 ## Build
 
