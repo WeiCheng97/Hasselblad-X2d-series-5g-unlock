@@ -50,21 +50,21 @@ This module provides two kinds of modified firmware for the X2D 100C and X2D II 
 |---|---|---|
 | Older-system upgrade / formal encrypted chain / same-version reflash (experimental) | [X2DII_100C_v1_4_18_2_regionCN_universal.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.4.0/X2DII_100C_v1_4_18_2_regionCN_universal.cim) | `b66eacb7e312fe829c19b8e1b5620543769128cffccb7ecd3965c1f6b456ad52` |
 
-### Existing v1.3.0: X2D 100C 4.2.3
+### Same complete Release: X2D 100C 4.2.3
 
 | Purpose | File | SHA256 |
 |---|---|---|
-| ADB only | [X2D_100C_v4_2_3_adb.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.3.0/X2D_100C_v4_2_3_adb.cim) | `73f813508c7567188e109c4a815722ada33ff95ff760ea374777f2d5a8c4d341` |
-| CN / 5GHz only | [X2D_100C_v4_2_3_regionCN_v2.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.3.0/X2D_100C_v4_2_3_regionCN_v2.cim) | `241665214aea46e969c47231110f37f16fda42bce93f3fd9732462d97712c181` |
+| ADB only | [X2D_100C_v4_2_3_adb.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.4.0/X2D_100C_v4_2_3_adb.cim) | `73f813508c7567188e109c4a815722ada33ff95ff760ea374777f2d5a8c4d341` |
+| CN / 5GHz only | [X2D_100C_v4_2_3_regionCN_v2.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.4.0/X2D_100C_v4_2_3_regionCN_v2.cim) | `241665214aea46e969c47231110f37f16fda42bce93f3fd9732462d97712c181` |
 
-### Existing v1.2.0 baselines (also attached to v1.3.0)
+### Same complete Release: legacy baselines (exact versions only)
 
 | Camera | Purpose | File | SHA256 |
 |---|---|---|---|
-| X2D 100C | ADB only | [X2D_100C_v4_2_0_adb.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.2.0/X2D_100C_v4_2_0_adb.cim) | `51ecadd29e93f304e4386bc86cc73bf89e55f4f545c0c09fac9d583e68007b07` |
-| X2D 100C | CN / 5GHz only | [X2D_100C_v4_2_0_regionCN_v2.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.2.0/X2D_100C_v4_2_0_regionCN_v2.cim) | `6360ebf33685b2e02cd76815103bfe8948164c7592f93f7b5368cc5a10d69f45` |
-| X2D II 100C | ADB only | [X2DII_100C_v1_3_16_2_adb.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.2.0/X2DII_100C_v1_3_16_2_adb.cim) | `f917578a71876ae54a234001bdefa378c6ee4daca32b72312b0c39f4e17696ec` |
-| X2D II 100C | CN / 5GHz only | [X2DII_100C_v1_3_16_2_regionCN_v2.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.2.0/X2DII_100C_v1_3_16_2_regionCN_v2.cim) | `30ca98ff0c7726e5f98274030366e4c9e0b2ae0b4ff5f18be076625f2655240f` |
+| X2D 100C | ADB only | [X2D_100C_v4_2_0_adb.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.4.0/X2D_100C_v4_2_0_adb.cim) | `51ecadd29e93f304e4386bc86cc73bf89e55f4f545c0c09fac9d583e68007b07` |
+| X2D 100C | CN / 5GHz only | [X2D_100C_v4_2_0_regionCN_v2.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.4.0/X2D_100C_v4_2_0_regionCN_v2.cim) | `6360ebf33685b2e02cd76815103bfe8948164c7592f93f7b5368cc5a10d69f45` |
+| X2D II 100C | ADB only | [X2DII_100C_v1_3_16_2_adb.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.4.0/X2DII_100C_v1_3_16_2_adb.cim) | `f917578a71876ae54a234001bdefa378c6ee4daca32b72312b0c39f4e17696ec` |
+| X2D II 100C | CN / 5GHz only | [X2DII_100C_v1_3_16_2_regionCN_v2.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.4.0/X2DII_100C_v1_3_16_2_regionCN_v2.cim) | `30ca98ff0c7726e5f98274030366e4c9e0b2ae0b4ff5f18be076625f2655240f` |
 
 A machine-readable [SHA256SUMS](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.4.0/SHA256SUMS) file is also attached to the release.
 

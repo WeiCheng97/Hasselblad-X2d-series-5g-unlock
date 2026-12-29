@@ -70,7 +70,7 @@ python3 src/x2d_wifi_region.py --host 192.168.2.1 # 指定相机 IP
 >
 > **X2D II 100C 1.4.18.2 特别注意**：**此版本只推荐刷入固件，不推荐 USB/WiFi 直改。** 单一 `regionCN_universal` 包同时覆盖低版本升级与正式同版本重刷，通过延后恢复 `.sig` 文件名兼容两种升级器；尚未真机刷写，仍属实验候选。USB/WiFi 仅保留研究结论，不作为新版使用方案，详见[双场景分析](firmware/X2DII_1.4.18.2_COMPATIBILITY.md)。
 
-X2D II 1.4.18.2 从 [**v1.4.0 Release**](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/tag/v1.4.0) 下载，其余基线从 [**v1.3.0 Release**](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/tag/v1.3.0) 下载：
+全部固件、免刷机工具和新版 PDF 指南统一从 [**v1.4.0 完整 Release**](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/tag/v1.4.0) 下载：
 
 | 机型与基线 | 仅开启 ADB | 仅写入 CN / 解锁 5GHz |
 |---|---|---|

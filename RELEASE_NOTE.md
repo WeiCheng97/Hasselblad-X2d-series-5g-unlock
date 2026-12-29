@@ -28,6 +28,15 @@
 |---|---|---|
 | 低版本升级 / 正式加密链 / 同版本重刷（实验） | `X2DII_100C_v1_4_18_2_regionCN_universal.cim` | `b66eacb7e312fe829c19b8e1b5620543769128cffccb7ecd3965c1f6b456ad52` |
 
+## 完整发行资产
+
+v1.4.0 是完整下载入口，共发布 **12 个附件**：
+
+- **7 份固件**：新 universal，以及 X2D 4.2.3、X2D 4.2.0、X2D II 1.3.16.2 各自的 ADB / CN 包。旧基线文件与 v1.3.0 逐字节一致，只能用于各自标明的版本。
+- **3 个免刷机工具**：`X2D_WiFi_Region_win.exe`、`X2D_WiFi_Region_mac.zip`、`X2D_WiFi_Region_mac.command`。它们仅用于兼容旧基线；**X2D II 1.4.18.2 只推荐固件刷入**。
+- **新版中文 PDF**：`使用说明与问题指南.pdf`，包含 universal 单包双路径、版本兼容性和刷写风险说明。
+- **全量 `SHA256SUMS`**：覆盖上述 11 个文件。
+
 完整文档：[1.4.18.2 双场景兼容性分析](firmware/X2DII_1.4.18.2_COMPATIBILITY.md) / [固件模块](firmware/README.md)。
 
 ---
@@ -171,6 +180,15 @@ This release adds one universal CN / 5GHz package based on official **1.4.18.2**
 | Current system | File | SHA256 |
 |---|---|---|
 | Older-system upgrade / formal encrypted chain / same-version reflash (experimental) | `X2DII_100C_v1_4_18_2_regionCN_universal.cim` | `b66eacb7e312fe829c19b8e1b5620543769128cffccb7ecd3965c1f6b456ad52` |
+
+## Complete Release Assets
+
+v1.4.0 is the complete download entry point with **12 attachments**:
+
+- **7 firmware packages**: the new universal package plus ADB/CN packages for X2D 4.2.3, X2D 4.2.0, and X2D II 1.3.16.2. Legacy files are byte-identical to v1.3.0 and remain valid only for their stated baselines.
+- **3 no-flash tools**: `X2D_WiFi_Region_win.exe`, `X2D_WiFi_Region_mac.zip`, and `X2D_WiFi_Region_mac.command`. Use them only on compatible older baselines; **firmware flashing is the only recommended method for X2D II 1.4.18.2**.
+- **Updated Chinese PDF**: `使用说明与问题指南.pdf`, covering the universal dual-path package, version compatibility, and flashing risks.
+- **Complete `SHA256SUMS`**: covers all 11 payload files above.
 
 Docs: [1.4.18.2 dual-scenario analysis](firmware/X2DII_1.4.18.2_COMPATIBILITY.md) (Chinese) / [Firmware module](firmware/README_EN.md).
 

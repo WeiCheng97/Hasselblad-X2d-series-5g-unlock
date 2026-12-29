@@ -70,7 +70,7 @@ python3 src/x2d_wifi_region.py --host 192.168.2.1 # specify camera IP
 >
 > **X2D II 100C 1.4.18.2 notice**: **firmware flashing is the only recommended method for this release; USB/WiFi direct modification is not recommended.** One `regionCN_universal` package covers both older-system upgrades and formal same-version reflashes by deferring restoration of the standard `.sig` filenames. It has not been flashed on hardware and remains experimental. USB/WiFi findings are research notes only, not a recommended usage path. See the [dual-scenario analysis](firmware/X2DII_1.4.18.2_COMPATIBILITY.md) (Chinese).
 
-Download X2D II 1.4.18.2 from [**v1.4.0**](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/tag/v1.4.0), and the other baselines from [**v1.3.0**](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/tag/v1.3.0):
+Download all firmware, no-flash tools, and the updated PDF guide from the [**v1.4.0 complete Release**](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/tag/v1.4.0):
 
 | Camera and baseline | ADB only | CN / 5GHz only |
 |---|---|---|
