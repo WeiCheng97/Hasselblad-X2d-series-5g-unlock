@@ -18,9 +18,21 @@
 |---|---|---|---|
 | X2D 100C | v4.2.3 | 全量离线校验通过；未实机刷写 | 全量离线校验通过；未实机刷写 |
 | X2D 100C | v4.2.0 | 全量离线校验通过；**2026-10-28 已真机确认 ADB 可用且 shell 为 root** | 全量离线校验通过；未重新实机刷写 |
+| X2D II 100C | v1.4.18.2 | 不提供 | 单一 universal 包覆盖低版本升级与正式同版本；离线校验通过，**未实机刷写，属实验候选** |
 | X2D II 100C | v1.3.16.2 | 全量离线校验通过；未实机刷写 | 全量离线校验通过；未重新实机刷写 |
 
 **不要混刷机型，也不要把这些包用于其他固件版本。** “离线校验通过”表示包结构、全局 Checksum、全部条目 MD5 和载荷检查通过，不等于保证每台相机都能刷写成功。
+
+### X2D II 100C 1.4.18.2：单包刷入是唯一推荐方式
+
+**对 1.4.18.2，只推荐刷入 `regionCN_universal` 固件；不推荐 USB/WiFi 直改，也不将其作为使用入口。**
+
+- **低于 1.4.18.2：**旧升级器直接执行外层脚本，恢复标准 `.sig` 名称后进入官方第一阶段，桥接首次启动时写入 CN=6。
+- **正式加密链或同版本 1.4.18.2：**包内延后命名使新版升级器暂不覆盖外层脚本；同一脚本开始执行后恢复名称，再继续官方双阶段流程。
+- 因此只发布 `regionCN_universal` 一个包。普通 bridge 仅作为构建对照，不再要求用户选择两个文件。
+- 单包保留官方 `ota.zip`、正式加密载荷和 TEE 流程，不伪造签名，也不开启 ADB；目前只是静态验证的实验候选。
+- WiFi 直改只在 1.3.16.2 有真机记录；正式 1.4.18.2 的 USB/WiFi 写入均未证实。USB RNDIS 与 native USB 最终仍进入 `camera-test`，不能视为天然绕过门禁。
+- **官方明确 1.4.18.2 升级后不支持降级。**详见[1.4.18.2 双场景兼容性分析](X2DII_1.4.18.2_COMPATIBILITY.md)。
 
 ### X2D 100C 4.2.3 兼容性结论
 
@@ -32,7 +44,13 @@
 
 ## 下载成品
 
-### 新增：v1.3.0 / X2D 100C 4.2.3
+### 新增：v1.4.0 / X2D II 100C 1.4.18.2
+
+| 当前状态 | 文件 | SHA256 |
+|---|---|---|
+| 低版本升级 / 正式加密链 / 同版本重刷（实验） | [X2DII_100C_v1_4_18_2_regionCN_universal.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.4.0/X2DII_100C_v1_4_18_2_regionCN_universal.cim) | `b66eacb7e312fe829c19b8e1b5620543769128cffccb7ecd3965c1f6b456ad52` |
+
+### 既有：v1.3.0 / X2D 100C 4.2.3
 
 | 用途 | 文件 | SHA256 |
 |---|---|---|
@@ -48,7 +66,7 @@
 | X2D II 100C | 仅开启 ADB | [X2DII_100C_v1_3_16_2_adb.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.2.0/X2DII_100C_v1_3_16_2_adb.cim) | `f917578a71876ae54a234001bdefa378c6ee4daca32b72312b0c39f4e17696ec` |
 | X2D II 100C | 仅写入 CN，解除日版 5GHz 限制 | [X2DII_100C_v1_3_16_2_regionCN_v2.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.2.0/X2DII_100C_v1_3_16_2_regionCN_v2.cim) | `30ca98ff0c7726e5f98274030366e4c9e0b2ae0b4ff5f18be076625f2655240f` |
 
-也可以下载 [SHA256SUMS](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.3.0/SHA256SUMS) 批量核对。macOS 可在文件所在目录执行 `shasum -a 256 -c SHA256SUMS`；Windows 可用 `Get-FileHash` 逐项核对。
+也可以下载 [SHA256SUMS](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.4.0/SHA256SUMS) 批量核对。macOS 可在文件所在目录执行 `shasum -a 256 -c SHA256SUMS`；Windows 可用 `Get-FileHash` 逐项核对。
 
 ## 刷写前必读
 
@@ -58,6 +76,7 @@
 4. CN 包沿用 v2 构建策略，将内部构建序号调整为 `.96`，载荷仍只写地区。它与相机菜单显示的固件版本不是同一个字段。
 5. 修改固件不是官方升级包。无法确认风险时，请改用仓库根目录的免刷机工具（4.2.3 的免刷机限制见上文）。
 6. **4.2.3 官方不支持降级。**已升级 4.2.3 的相机只能使用 4.2.3 或更高的匹配包，不要回刷 4.2.0；回退 ADB 修改时也应使用官方 4.2.3。
+7. **1.4.18.2 同样官方不支持降级。**X2D II 只需使用单一 universal 包，但它尚未真机验收，不要把它当作官方恢复包。
 
 ## 刷写与验证
 
@@ -145,6 +164,16 @@ python firmware/tools/repack_cim_region.py /path/to/X2D_100C_v4_2_0.cim work/x2d
 
 地区参数支持 `0-12`；`99` 为只读诊断载荷。`12` 会关闭射频，不要在不了解后果时使用。
 
+### 3C. 生成 X2D II 单包双路径实验固件
+
+仅适用于同时带有明文桥接 `ota.zip` 和正式加密 `ota.sig/firmware.sig` 的双阶段基线，并已核对升级脚本布局：
+
+```bash
+python firmware/tools/repack_cim_region.py /path/to/X2DII_100C_v1_4_18_2.cim work/x2d2 X2DII_100C_v1_4_18_2_regionCN_universal.cim 6 --rebridge
+```
+
+该模式暂命名两个加密条目，并修改 `hbl-upgrade` 在进入官方流程前恢复名称，使同一文件覆盖旧版升级和正式同版本重刷。不要把该选项用于普通单阶段包；执行顺序与风险见[1.4.18.2 分析](X2DII_1.4.18.2_COMPATIBILITY.md)。
+
 ### 4. 独立校验输出
 
 ```bash
@@ -173,7 +202,7 @@ python firmware/tools/verify_cim.py X2D_100C_v4_2_0_adb.cim
 |---|---|
 | `tools/extract_cim.py` | 解包并逐条目校验 MD5 |
 | `tools/repack_cim_adb.py` | 生成纯 ADB 包，不改地区和内部版本号 |
-| `tools/repack_cim_region.py` | 生成地区写入包或只读诊断包 |
+| `tools/repack_cim_region.py` | 生成地区写入包、只读诊断包；`--rebridge` 生成 X2D II 同版本实验包 |
 | `tools/verify_cim.py` | 独立检查全局 Checksum、全部条目 MD5 和 SHA256 |
 | `SHA256SUMS` | 当前发布固件与桌面工具的 SHA256 |
 

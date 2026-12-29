@@ -67,16 +67,19 @@ python3 src/x2d_wifi_region.py --host 192.168.2.1 # 指定相机 IP
 > ⚠️ 修改固件仅适用于指定机型和基线版本，刷写前必须核对 SHA256，并承担刷机风险。
 >
 > **X2D 100C 4.2.3 特别注意**：新增 `camera-test::onTestRx` 门禁会在默认 `USER(0)` 且剩余 ADB 次数为 0 时拒绝 ProdConfig(49)，因此上面的免刷机工具不能视为 4.2.3 通用兼容。请优先使用 4.2.3 CN 直刷包，详见[兼容性分析](firmware/X2D_4.2.3_COMPATIBILITY.md)。
+>
+> **X2D II 100C 1.4.18.2 特别注意**：**此版本只推荐刷入固件，不推荐 USB/WiFi 直改。** 单一 `regionCN_universal` 包同时覆盖低版本升级与正式同版本重刷，通过延后恢复 `.sig` 文件名兼容两种升级器；尚未真机刷写，仍属实验候选。USB/WiFi 仅保留研究结论，不作为新版使用方案，详见[双场景分析](firmware/X2DII_1.4.18.2_COMPATIBILITY.md)。
 
-从 [**v1.3.0 Release**](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/tag/v1.3.0) 下载：
+X2D II 1.4.18.2 从 [**v1.4.0 Release**](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/tag/v1.4.0) 下载，其余基线从 [**v1.3.0 Release**](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/tag/v1.3.0) 下载：
 
 | 机型与基线 | 仅开启 ADB | 仅写入 CN / 解锁 5GHz |
 |---|---|---|
+| X2D II 100C v1.4.18.2（单包双路径，实验） | 不提供 | `X2DII_100C_v1_4_18_2_regionCN_universal.cim` |
 | X2D 100C v4.2.3 | `X2D_100C_v4_2_3_adb.cim` | `X2D_100C_v4_2_3_regionCN_v2.cim` |
 | X2D 100C v4.2.0 | `X2D_100C_v4_2_0_adb.cim` | `X2D_100C_v4_2_0_regionCN_v2.cim` |
 | X2D II 100C v1.3.16.2 | `X2DII_100C_v1_3_16_2_adb.cim` | `X2DII_100C_v1_3_16_2_regionCN_v2.cim` |
 
-ADB 包不改 WiFi 地区；CN 包不含 ADB 修改。**官方说明 4.2.3 升级后不支持降级，不要回刷 4.2.0。**固件重打包原理、完整脚本、校验值、刷写与回退说明见 **[固件解锁模块](firmware/README.md)**。
+ADB 包不改 WiFi 地区；CN 包不含 ADB 修改。**官方说明 4.2.3 与 X2D II 1.4.18.2 升级后均不支持降级，不要回刷旧版。**固件重打包原理、完整脚本、校验值、刷写与回退说明见 **[固件解锁模块](firmware/README.md)**。
 
 ---
 
@@ -115,7 +118,7 @@ sutest_cmd 252B:
 - **Windows 版打不开/连不上/闪退**：Windows GUI 未经真机测试（见上方警告）。请改用 Python 脚本完成同样操作：`python3 src/x2d_wifi_region.py --set 6 --reboot`。
 - **写入后没变化**：地区参数只在相机**完全重启**时重新读取一次——本工具已自动触发重启；如被中断，手动完全重启相机一次即可。
 - **会不会变砖**：不会。这是相机原生工厂诊断命令，参数合法值范围内随时可改回；最坏情况手动在相机菜单/恢复出厂里重设。
-- **支持机型**：Hasselblad X2D 100C（免刷机通道 v4.2.0 实测）、X2D II 100C（v1.3.16.2 实测）、907X & CFV 100C（v4.0.0，社区实测；热点名形如 `CFV 100C xxxxxx`）。**X2D 4.2.3 新增 onTestRx 门禁，默认 USER(0)+ADB 次数为 0 时免刷机命令会被拒绝，请改用 4.2.3 CN 直刷包。**
+- **支持机型**：Hasselblad X2D 100C（免刷机通道 v4.2.0 实测）、X2D II 100C（v1.3.16.2 实测）、907X & CFV 100C（v4.0.0，社区实测；热点名形如 `CFV 100C xxxxxx`）。**X2D 4.2.3 新增 onTestRx 门禁，默认 USER(0)+ADB 次数为 0 时免刷机命令会被拒绝，请改用 4.2.3 CN 直刷包。X2D II 正式 1.4.18.2 的免刷机写入尚未验证，不要把旧版实测结果直接套用。**
 
 ## 构建
 
