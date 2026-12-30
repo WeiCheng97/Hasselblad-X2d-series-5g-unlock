@@ -6,6 +6,41 @@
 
 ## 中文
 
+# v1.4.0 — X2D II 100C 1.4.18.2 双场景 CN 固件（实验）
+
+新增基于官方 **1.4.18.2** 的单一 CN / 5GHz universal 修改包，同时覆盖“低版本升级”与“正式系统 / 同版本重刷”。**1.4.18.2 只推荐刷入此固件，不推荐 USB/WiFi 直改。该包只完成离线验证，尚未真机刷写，仍属实验候选。**
+
+> **本工具完全免费开源，任何收费行为皆为倒卖。** 官方明确 1.4.18.2 升级后不支持降级，请勿回刷旧版。
+
+## 本版更新
+
+- ✅ 官方基线 SHA256：`886160207ddcb7be0342cebc1cae6d8a59b1fb7345688611ae617c875b70c0ab`
+- ✅ 单一 `universal` 包：旧版升级器直接执行外层脚本；正式升级器在脚本恢复标准 `.sig` 名称前不覆盖它，两条路径随后都回到官方双阶段流程
+- ✅ 在桥接第一阶段写入 CN=6，第二阶段继续安装官方正式 1.4.18.2
+- ✅ 单包保持官方 `ota.zip`、正式加密载荷和 MCU 内容不变，不伪造签名、不开 ADB
+- ✅ 全局 Checksum、全部条目 MD5、载荷隔离、脚本语法、执行顺序和逐字节复现检查通过；默认构建回归不变
+- ⚠️ USB RNDIS 与 native USB 最终仍进入 `camera-test`，正式 1.4.18.2 上没有已证明的 USB/WiFi 地区写入路径
+- ⚠️ 正式加密系统无法离线完整审计；secure-boot、MCU、TEE、A/B slot 和第二阶段接续仍须真机验证
+
+## 固件下载
+
+| 当前状态 | 文件 | SHA256 |
+|---|---|---|
+| 低版本升级 / 正式加密链 / 同版本重刷（实验） | `X2DII_100C_v1_4_18_2_regionCN_universal.cim` | `b66eacb7e312fe829c19b8e1b5620543769128cffccb7ecd3965c1f6b456ad52` |
+
+## 完整发行资产
+
+v1.4.0 是完整下载入口，共发布 **12 个附件**：
+
+- **7 份固件**：新 universal，以及 X2D 4.2.3、X2D 4.2.0、X2D II 1.3.16.2 各自的 ADB / CN 包。旧基线文件与 v1.3.0 逐字节一致，只能用于各自标明的版本。
+- **3 个免刷机工具**：`X2D_WiFi_Region_win.exe`、`X2D_WiFi_Region_mac.zip`、`X2D_WiFi_Region_mac.command`。它们仅用于兼容旧基线；**X2D II 1.4.18.2 只推荐固件刷入**。
+- **新版中文 PDF**：`X2D_WiFi_Region_Guide_CN.pdf`，包含 universal 单包双路径、版本兼容性和刷写风险说明。
+- **全量 `SHA256SUMS`**：覆盖上述 11 个文件。
+
+完整文档：[1.4.18.2 双场景兼容性分析](firmware/X2DII_1.4.18.2_COMPATIBILITY.md) / [固件模块](firmware/README.md)。
+
+---
+
 # v1.3.0 — X2D 100C 4.2.3 固件与兼容性更新 🎉
 
 新增 X2D 100C **4.2.3** 的 ADB-only 与 CN / 5GHz 修改固件，并公布免刷机通道在该版本上的重要兼容性限制。
@@ -123,6 +158,41 @@ X2D II 热点密码需要先用手机连接相机，再在手机的 WiFi 界面�
 ---
 
 ## English
+
+# v1.4.0 — X2D II 100C 1.4.18.2 Dual-Scenario CN Firmware (Experimental)
+
+This release adds one universal CN / 5GHz package based on official **1.4.18.2**, covering both upgrades from older systems and reflashes on the formal encrypted chain. **Firmware flashing is the only recommended method for 1.4.18.2; USB/WiFi direct modification is not recommended. The package has only passed offline verification, has not been flashed on hardware, and remains experimental.**
+
+> **Free and open source — anyone charging for it is reselling.** Hasselblad does not support downgrading from 1.4.18.2.
+
+## What's New
+
+- ✅ Official baseline SHA256: `886160207ddcb7be0342cebc1cae6d8a59b1fb7345688611ae617c875b70c0ab`
+- ✅ One `universal` package: old daemons run the outer script directly; formal daemons do not overwrite it before it restores the standard `.sig` names, so both paths rejoin the official dual-stage flow
+- ✅ Writes CN=6 during the first bridge stage, then continues into official formal 1.4.18.2
+- ✅ Preserves the official plaintext OTA, encrypted formal payloads, and MCU contents; no forged signatures and no ADB payload
+- ✅ Passed global-checksum, per-entry MD5, payload-isolation, shell-syntax, execution-order, and byte-for-byte reproducibility checks; the default build remains unchanged
+- ⚠️ USB RNDIS and native USB still converge on `camera-test`; no USB/WiFi region-write path is proven on formal 1.4.18.2
+- ⚠️ The encrypted formal system cannot be fully audited offline; secure-boot, MCU, TEE, A/B slot behavior, and second-stage continuation still require hardware validation
+
+## Firmware Downloads
+
+| Current system | File | SHA256 |
+|---|---|---|
+| Older-system upgrade / formal encrypted chain / same-version reflash (experimental) | `X2DII_100C_v1_4_18_2_regionCN_universal.cim` | `b66eacb7e312fe829c19b8e1b5620543769128cffccb7ecd3965c1f6b456ad52` |
+
+## Complete Release Assets
+
+v1.4.0 is the complete download entry point with **12 attachments**:
+
+- **7 firmware packages**: the new universal package plus ADB/CN packages for X2D 4.2.3, X2D 4.2.0, and X2D II 1.3.16.2. Legacy files are byte-identical to v1.3.0 and remain valid only for their stated baselines.
+- **3 no-flash tools**: `X2D_WiFi_Region_win.exe`, `X2D_WiFi_Region_mac.zip`, and `X2D_WiFi_Region_mac.command`. Use them only on compatible older baselines; **firmware flashing is the only recommended method for X2D II 1.4.18.2**.
+- **Updated Chinese PDF**: `X2D_WiFi_Region_Guide_CN.pdf`, covering the universal dual-path package, version compatibility, and flashing risks.
+- **Complete `SHA256SUMS`**: covers all 11 payload files above.
+
+Docs: [1.4.18.2 dual-scenario analysis](firmware/X2DII_1.4.18.2_COMPATIBILITY.md) (Chinese) / [Firmware module](firmware/README_EN.md).
+
+---
 
 # v1.3.0 — X2D 100C 4.2.3 Firmware and Compatibility Update 🎉
 

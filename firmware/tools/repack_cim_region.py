@@ -17,7 +17,11 @@ repack_cim_region.py — 在官方哈苏 CIM 固件中注入 WiFi 地区载荷�
   hash1 语义未知(疑似签名), 非提取/校验项: 未修改文件保留原值, 修改文件填 md5(content+salt)
   首个条目 hash1 固定为 16 个 0
 
-用法: repack_cim_region.py <官方.cim> <解包目录> <输出.cim> <地区0-12|99>
+用法: repack_cim_region.py <官方.cim> <解包目录> <输出.cim> <地区0-12|99> [--rebridge]
+
+--rebridge 用于 X2D II 双阶段固件的同版本重入桥接实验包：提取阶段暂时隐藏
+ota.sig/firmware.sig 的标准文件名，进入 hbl-upgrade 后再恢复，避免新版
+camera-upgrade 在执行外层脚本前用 TEE 中的官方脚本覆盖它们。
 """
 import hashlib
 import os
@@ -116,6 +120,22 @@ PAYLOAD_READBACK = (
     b"# === end ===\n"
 )
 
+# camera-upgrade completes SIG preprocessing before starting hbl-upgrade. Restoring
+# the standard names here preserves the official stage-1 save and stage-2 TEE flow.
+REBRIDGE_HOOK = (
+    b"\n# === restore deferred encrypted stage-2 payloads ===\n"
+    b"if [ -f \"$upgraded_base/stage2-ota.sig\" ] || [ -f \"$upgraded_base/stage2-firmware.sig\" ]; then\n"
+    b"  if [ ! -f \"$upgraded_base/stage2-ota.sig\" ] || [ ! -f \"$upgraded_base/stage2-firmware.sig\" ]; then\n"
+    b"    echo 'error: incomplete deferred encrypted stage-2 payloads' >&2\n"
+    b"    exit ${E_UpgradeScriptExitCode_Aborted}\n"
+    b"  fi\n"
+    b"  mv \"$upgraded_base/stage2-ota.sig\" \"$upgraded_base/ota.sig\" || exit ${E_UpgradeScriptExitCode_Cancelled}\n"
+    b"  mv \"$upgraded_base/stage2-firmware.sig\" \"$upgraded_base/firmware.sig\" || exit ${E_UpgradeScriptExitCode_Cancelled}\n"
+    b"  echo 'Restored deferred encrypted stage-2 payloads after SIG preprocessing'\n"
+    b"fi\n"
+    b"# === end ===\n"
+)
+
 
 def derive_iv(date_str, time_str):
     y, mo, da = map(int, date_str.split('-'))
@@ -158,9 +178,12 @@ def md5_file(content):
 
 
 def main():
-    if len(sys.argv) != 5:
-        raise SystemExit(f"用法: {sys.argv[0]} <官方.cim> <解包目录> <输出.cim> <地区0-12|99>")
+    if len(sys.argv) not in (5, 6) or (len(sys.argv) == 6 and sys.argv[5] != '--rebridge'):
+        raise SystemExit(
+            f"用法: {sys.argv[0]} <官方.cim> <解包目录> <输出.cim> <地区0-12|99> [--rebridge]"
+        )
     src_path, extracted_dir, out_path = sys.argv[1], sys.argv[2], sys.argv[3]
+    rebridge = len(sys.argv) == 6
     region = int(sys.argv[4])
     if region not in range(13) and region != 99:
         raise SystemExit("地区值必须为 0-12，或 99（只读诊断）")
@@ -197,8 +220,19 @@ def main():
         })
         print(f"    {name.decode():22s} off=0x{off:08x} size=0x{size:x} hash1={'0'*32 if e[0:16]==b'\x00'*16 else e[0:16].hex()[:16]+'...'}")
 
-    names = [e['name'] for e in entries]
-    assert 'hbl-post-upgrade' in names, "no hbl-post-upgrade in cim!"
+    source_names = [e['name'] for e in entries]
+    assert 'hbl-post-upgrade' in source_names, "no hbl-post-upgrade in cim!"
+    if rebridge:
+        assert {'ota.sig', 'firmware.sig', 'hbl-upgrade'} <= set(source_names), \
+            "rebridge requires ota.sig, firmware.sig and hbl-upgrade"
+        renames = {'ota.sig': 'stage2-ota.sig', 'firmware.sig': 'stage2-firmware.sig'}
+        for e in entries:
+            e['source_name'] = e['name']
+            e['name'] = renames.get(e['name'], e['name'])
+        print("[*] mode: rebridge (defer encrypted stage-2 filenames until hbl-upgrade)")
+    else:
+        for e in entries:
+            e['source_name'] = e['name']
 
     # ---- 注入载荷 ----
     post = open(os.path.join(extracted_dir, 'hbl-post-upgrade'), 'rb').read()
@@ -208,24 +242,40 @@ def main():
     new_post = post[:nl] + payload + post[nl:]
     print(f"[*] hbl-post-upgrade: {len(post)} -> {len(new_post)} bytes")
 
+    new_upgrade = None
+    if rebridge:
+        upgrade = open(os.path.join(extracted_dir, 'hbl-upgrade'), 'rb').read()
+        marker = b'EXITSTATUS=${E_UpgradeScriptExitCode_Ok}\n'
+        assert upgrade.count(marker) == 1, "unexpected hbl-upgrade layout"
+        assert b'restore deferred encrypted stage-2 payloads' not in upgrade
+        new_upgrade = upgrade.replace(marker, marker + REBRIDGE_HOOK, 1)
+        print(f"[*] hbl-upgrade: {len(upgrade)} -> {len(new_upgrade)} bytes")
+
+    modified_sources = {'hbl-post-upgrade'}
+    if rebridge:
+        modified_sources.add('hbl-upgrade')
+
     contents = {}
     for e in entries:
-        contents[e['name']] = new_post if e['name'] == 'hbl-post-upgrade' else \
-            open(os.path.join(extracted_dir, e['name']), 'rb').read()
-        assert len(contents[e['name']]) == e['size'] or e['name'] == 'hbl-post-upgrade'
+        source_name = e['source_name']
+        if source_name == 'hbl-post-upgrade':
+            contents[e['name']] = new_post
+        elif source_name == 'hbl-upgrade' and rebridge:
+            contents[e['name']] = new_upgrade
+        else:
+            contents[e['name']] = open(os.path.join(extracted_dir, source_name), 'rb').read()
+        assert len(contents[e['name']]) == e['size'] or source_name in modified_sources
 
-    # ---- 布局: post 之后的文件顺移 ----
+    # ---- 布局: 所有变更条目之后按 0x200 顺移 ----
     layout = {e['name']: [e['off'], len(contents[e['name']])] for e in entries}
     moved = set()
-    for idx, e in enumerate(entries):
-        if e['name'] == 'hbl-post-upgrade':
-            for e2 in entries[idx + 1:]:
-                prev = entries[entries.index(e2) - 1]
-                prev_end = layout[prev['name']][0] + ((layout[prev['name']][1] + 15) // 16) * 16
-                new_off = (prev_end + ALIGN - 1) // ALIGN * ALIGN
-                if new_off != layout[e2['name']][0]:
-                    moved.add(e2['name'])
-                layout[e2['name']][0] = new_off
+    for idx, e in enumerate(entries[1:], 1):
+        prev = entries[idx - 1]
+        prev_end = layout[prev['name']][0] + ((layout[prev['name']][1] + 15) // 16) * 16
+        new_off = (prev_end + ALIGN - 1) // ALIGN * ALIGN
+        if new_off != layout[e['name']][0]:
+            moved.add(e['name'])
+        layout[e['name']][0] = new_off
     if moved:
         print(f"[*] moved: {[(n, hex(layout[n][0])) for n in moved]}")
 
@@ -240,10 +290,14 @@ def main():
         off, size = layout[e['name']]
         content = contents[e['name']]
         hash2 = md5_file(content)
-        hash1 = e['hash1'] if e['name'] != 'hbl-post-upgrade' else hash2
+        hash1 = e['hash1'] if e['source_name'] not in modified_sources else hash2
         ent_plain[base + 0x00:base + 0x10] = hash1
         ent_plain[base + 0x24:base + 0x2C] = struct.pack('>II', off, size)
         ent_plain[base + 0x2C:base + 0x3C] = hash2
+        if e['name'] != e['source_name']:
+            encoded_name = e['name'].encode('ascii')
+            assert len(encoded_name) < 0x40 and b'/' not in encoded_name
+            ent_plain[base + 0x60:base + 0xA0] = encoded_name.ljust(0x40, b'\x00')
 
     # ---- 先加密条目区 + 载荷 (与 prologue 无关) ----
     out[ENT_START:priv_end] = aes_encrypt(bytes(ent_plain), iv)[:priv_end - ENT_START]
@@ -266,7 +320,7 @@ def main():
 
     # ---- 校验: 未修改/未移动文件与原件一致 (忽略末尾填充块) ----
     for e in entries:
-        if e['name'] in moved or e['name'] == 'hbl-post-upgrade':
+        if e['name'] in moved or e['source_name'] in modified_sources:
             continue
         off = layout[e['name']][0]
         comparable = e['size'] // 16 * 16

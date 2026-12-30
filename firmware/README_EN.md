@@ -18,9 +18,21 @@ This module provides two kinds of modified firmware for the X2D 100C and X2D II 
 |---|---|---|---|
 | X2D 100C | v4.2.3 | Full offline verification passed; not tested on hardware | Full offline verification passed; not tested on hardware |
 | X2D 100C | v4.2.0 | Full offline verification passed; **ADB and root shell confirmed on hardware on 2026-10-28** | Full offline verification passed; not reflashed for this release |
+| X2D II 100C | v1.4.18.2 | Not provided | One universal package covers older-system upgrades and formal same-version reflashes; offline verification passed, **no hardware test; experimental** |
 | X2D II 100C | v1.3.16.2 | Full offline verification passed; not tested on hardware | Full offline verification passed; not reflashed for this release |
 
 **Do not flash a package onto a different camera model or baseline version.** Offline verification covers package structure, the global checksum, every entry MD5, and payload isolation; it cannot guarantee a successful flash on every camera.
+
+### X2D II 100C 1.4.18.2: firmware flashing is the only recommended method
+
+**For 1.4.18.2, use only the `regionCN_universal` firmware approach. USB/WiFi direct modification is not recommended or presented as a usage path.**
+
+- **Upgrading from an older release:** the old daemon directly runs the outer script, which restores the standard `.sig` names before entering the official first stage; CN=6 is written on the first bridge boot.
+- **Already on the encrypted formal chain, including 1.4.18.2 itself:** deferred filenames prevent premature replacement of the outer script. The same script restores the names when it starts, then continues the official dual-stage flow.
+- Only `regionCN_universal` is published. The ordinary bridge remains a build comparison; users do not need to choose between two files.
+- The universal package preserves the official plaintext OTA, encrypted payloads, and TEE flow. It does not forge signatures or enable ADB, and it remains experimental with no hardware validation.
+- WiFi region writing has only been device-tested on 1.3.16.2. USB RNDIS and native USB still converge on `camera-test`, so neither is a proven gate bypass on formal 1.4.18.2.
+- **Hasselblad does not support downgrading from 1.4.18.2.** See the [dual-scenario compatibility analysis](X2DII_1.4.18.2_COMPATIBILITY.md) (Chinese).
 
 ### X2D 100C 4.2.3 compatibility
 
@@ -32,23 +44,29 @@ This module provides two kinds of modified firmware for the X2D 100C and X2D II 
 
 ## Downloads
 
-### New in v1.3.0: X2D 100C 4.2.3
+### New in v1.4.0: X2D II 100C 1.4.18.2
+
+| Current system | File | SHA256 |
+|---|---|---|
+| Older-system upgrade / formal encrypted chain / same-version reflash (experimental) | [X2DII_100C_v1_4_18_2_regionCN_universal.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.4.0/X2DII_100C_v1_4_18_2_regionCN_universal.cim) | `b66eacb7e312fe829c19b8e1b5620543769128cffccb7ecd3965c1f6b456ad52` |
+
+### Same complete Release: X2D 100C 4.2.3
 
 | Purpose | File | SHA256 |
 |---|---|---|
-| ADB only | [X2D_100C_v4_2_3_adb.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.3.0/X2D_100C_v4_2_3_adb.cim) | `73f813508c7567188e109c4a815722ada33ff95ff760ea374777f2d5a8c4d341` |
-| CN / 5GHz only | [X2D_100C_v4_2_3_regionCN_v2.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.3.0/X2D_100C_v4_2_3_regionCN_v2.cim) | `241665214aea46e969c47231110f37f16fda42bce93f3fd9732462d97712c181` |
+| ADB only | [X2D_100C_v4_2_3_adb.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.4.0/X2D_100C_v4_2_3_adb.cim) | `73f813508c7567188e109c4a815722ada33ff95ff760ea374777f2d5a8c4d341` |
+| CN / 5GHz only | [X2D_100C_v4_2_3_regionCN_v2.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.4.0/X2D_100C_v4_2_3_regionCN_v2.cim) | `241665214aea46e969c47231110f37f16fda42bce93f3fd9732462d97712c181` |
 
-### Existing v1.2.0 baselines (also attached to v1.3.0)
+### Same complete Release: legacy baselines (exact versions only)
 
 | Camera | Purpose | File | SHA256 |
 |---|---|---|---|
-| X2D 100C | ADB only | [X2D_100C_v4_2_0_adb.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.2.0/X2D_100C_v4_2_0_adb.cim) | `51ecadd29e93f304e4386bc86cc73bf89e55f4f545c0c09fac9d583e68007b07` |
-| X2D 100C | CN / 5GHz only | [X2D_100C_v4_2_0_regionCN_v2.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.2.0/X2D_100C_v4_2_0_regionCN_v2.cim) | `6360ebf33685b2e02cd76815103bfe8948164c7592f93f7b5368cc5a10d69f45` |
-| X2D II 100C | ADB only | [X2DII_100C_v1_3_16_2_adb.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.2.0/X2DII_100C_v1_3_16_2_adb.cim) | `f917578a71876ae54a234001bdefa378c6ee4daca32b72312b0c39f4e17696ec` |
-| X2D II 100C | CN / 5GHz only | [X2DII_100C_v1_3_16_2_regionCN_v2.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.2.0/X2DII_100C_v1_3_16_2_regionCN_v2.cim) | `30ca98ff0c7726e5f98274030366e4c9e0b2ae0b4ff5f18be076625f2655240f` |
+| X2D 100C | ADB only | [X2D_100C_v4_2_0_adb.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.4.0/X2D_100C_v4_2_0_adb.cim) | `51ecadd29e93f304e4386bc86cc73bf89e55f4f545c0c09fac9d583e68007b07` |
+| X2D 100C | CN / 5GHz only | [X2D_100C_v4_2_0_regionCN_v2.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.4.0/X2D_100C_v4_2_0_regionCN_v2.cim) | `6360ebf33685b2e02cd76815103bfe8948164c7592f93f7b5368cc5a10d69f45` |
+| X2D II 100C | ADB only | [X2DII_100C_v1_3_16_2_adb.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.4.0/X2DII_100C_v1_3_16_2_adb.cim) | `f917578a71876ae54a234001bdefa378c6ee4daca32b72312b0c39f4e17696ec` |
+| X2D II 100C | CN / 5GHz only | [X2DII_100C_v1_3_16_2_regionCN_v2.cim](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.4.0/X2DII_100C_v1_3_16_2_regionCN_v2.cim) | `30ca98ff0c7726e5f98274030366e4c9e0b2ae0b4ff5f18be076625f2655240f` |
 
-A machine-readable [SHA256SUMS](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.3.0/SHA256SUMS) file is also attached to the release.
+A machine-readable [SHA256SUMS](https://github.com/WeiCheng97/Hasselblad-X2d-series-5g-unlock/releases/download/v1.4.0/SHA256SUMS) file is also attached to the release.
 
 ## Before flashing
 
@@ -58,6 +76,7 @@ A machine-readable [SHA256SUMS](https://github.com/WeiCheng97/Hasselblad-X2d-ser
 4. CN packages retain the earlier v2 policy of raising the internal build suffix to `.96`; the payload still changes only the WiFi region. This internal field is separate from the version shown in the camera menu.
 5. If you are not comfortable with these risks, use the no-flash tool instead (subject to the 4.2.3 limitation above).
 6. **Downgrading from 4.2.3 is officially unsupported.** A camera already on 4.2.3 must not be flashed with a 4.2.0 package; use official 4.2.3 when reverting the ADB modification.
+7. **Downgrading from X2D II 1.4.18.2 is also unsupported.** Use the single universal package where appropriate, but remember that it has not been validated on hardware and is not an official recovery package.
 
 ## Flash and verify
 
@@ -106,6 +125,14 @@ python firmware/tools/repack_cim_region.py /path/to/X2D_100C_v4_2_0.cim work/x2d
 ```
 
 Region values `0-12` are accepted; `99` builds a read-only diagnostic payload. Value `12` disables radio and should not be used casually.
+
+For the X2D II dual-stage 1.4.18.2 baseline only, the experimental universal variant is:
+
+```bash
+python firmware/tools/repack_cim_region.py /path/to/X2DII_100C_v1_4_18_2.cim work/x2d2 X2DII_100C_v1_4_18_2_regionCN_universal.cim 6 --rebridge
+```
+
+This mode temporarily renames the two encrypted entries and modifies `hbl-upgrade` to restore their standard names before the official flow, allowing one file to cover older-system upgrades and formal same-version reflashes. Do not apply it to an ordinary single-stage package; see the [execution-order analysis](X2DII_1.4.18.2_COMPATIBILITY.md) (Chinese).
 
 Verify the result:
 
